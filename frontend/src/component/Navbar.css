@@ -1,0 +1,41 @@
+/* p{
+    display:inline;
+}
+
+
+
+ul{
+    background-color: rgb(40, 136, 123);
+    padding:10px;
+    justify-content: space-around;
+} */
+.nav {
+    
+    display: flex;
+    flex-direction: row;
+    background-color:brown;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    justify-content: space-around;
+    
+
+}
+
+
+.list{
+    background-color:green;
+    color: white;
+    padding: 5px;
+    border-radius: 10px;
+
+}
+.heading{
+    padding:5px;
+    color: white;
+}
+
+.list:hover{
+    background-color:aqua;
+    color: black;
+    cursor: pointer;
+}
