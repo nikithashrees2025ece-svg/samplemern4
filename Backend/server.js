@@ -2,11 +2,13 @@ const app=require('./app');
 
 const http=require('http');
 
-const {Server}=require('socket.io')
+const {Server}=require('socket.io');
+
+const jwt=require('jsonwebtoken');
 
 const server=http.createServer(app);
+
 const {parse}=require('cookie');
-const jwt=require('jsonwebtoken');
 const connectDB = require('./config/db');
 
 
@@ -17,22 +19,22 @@ const io=new Server(server,{
         credentials:true
     }
 })
-io.use((socket,next)=>{
-    try{
-          const token=parse(socket.handshake.headers.cookie).token;
-        if(!token){
-           return next(new Error("Login First"));
-        }
-       
-       const decoded=  jwt.verify(token,process.env.JWT_SECRET);
-       socket.user=decoded;
-        next();
 
-    }catch(error){
-        console.log("Auth not successfull");
-        next(new Error("Internal server error"));
+
+io.use((socket,next)=>{
+    try{const token=parse(socket.handshake.headers.cookie).token;
+        if(!token){
+            return next(new Error("Login First"))
+        
+        }
+        const decoded=jwt.verify(token,process.env.JWT_SECRET);
+        socket.user=decoded;
+        next();
     }
-    
+    catch(err){
+        console.log("Auth Not Successful");
+     next(new Error("Internal Server Error"))
+    }
 })
 
 io.on('connection',(socket)=>{
@@ -40,17 +42,15 @@ io.on('connection',(socket)=>{
     console.log("user id: ",socket.user.id);
 
     socket.on('sendMessage',(data)=>{
-        console.log("Message Received",data);
-        io.emit('receiveMessage',{
+        console.log("Message Receive",data);
+        socket.broadcast.emit('receiveMessage',{
             senderId:socket.user.id,
             message:data
         });
     })
-
-    // socket.emit('message',`Hello ${socket.id}`);
+    // socket.emit('message',`Hello ${socket.id}`)
     // socket.on('welcome',(data)=>{
     //     console.log(data);
-
     // })
 
     socket.on('disconnect',()=>{
@@ -60,15 +60,15 @@ io.on('connection',(socket)=>{
 
 const PORT=process.env.PORT||3000;
 
-const connectServer=async()=>{
+const connectServer=async ()=>{
     try{
-        await connectDB();
-        server.listen(PORT,()=>{
-            console.log(`Server running on port:http://localhost:${PORT}`)
-        })
+    await connectDB();
+    server.listen(PORT,'0.0.0.0',()=>{
+    console.log(`Server running on Port:http://localhost:${PORT}`)
+    })
     }
     catch(err){
-        console.log(err.message);
+        console.log(err.message)
     }
 }
 connectServer();
